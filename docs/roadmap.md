@@ -1,7 +1,7 @@
 # Milestone 1 portfolio checkpoint
 
-**Five-stage plan approved on 2026-12-28.** Only Stage 1 is authorized.
-Review its results with the developer before starting Stage 2.
+**Five-stage plan approved on 2026-12-28.** Stage 1 results accepted.
+Stage 2 authorized. Review its results before starting Stage 3.
 [Functional requirements](../SPEC.md), [benchmark methodology](benchmarks.md)
 and [technical architecture](architecture.md) are approved. Numerical targets
 remain provisional pending hardware and baseline results.
@@ -16,8 +16,7 @@ revisit the estimate before cutting correctness checks.
 
 ### 1. ONNX compatibility experiment · 0.5–1 day
 
-**Passed on macOS ARM64.** [Results and reproduction steps](../stage1/README.md).
-Stage 2 remains on hold for developer review.
+**Completed and approved on macOS ARM64.** [Results and reproduction steps](../stage1/README.md).
 
 - **Needs** — Plan approval, target CPU host, pinned local assets and independent reference fixtures.
 - **Deliver** — Minimal Rust inference experiment, locked versions and a compatibility record with hashes, tensor signatures and observed errors.
@@ -25,6 +24,9 @@ Stage 2 remains on hold for developer review.
 - **Test** — Compare token IDs, masks and vectors for single and padded batches, Unicode and truncation boundaries. Verify missing or mismatched assets fail locally.
 
 ### 2. Document ingestion and exact retrieval · 1–1.5 days
+
+**Implemented, awaiting review.** See the [test results and findings](stage-2.md).
+Stage 3 has not started.
 
 - **Needs** — Stage 1 passes, local SciFact corpus and small hand-scored fixtures.
 - **Deliver** — Fail-fast JSONL reader, batched encoder, contiguous vector store and exhaustive scalar full-sort reference.

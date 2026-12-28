@@ -4,8 +4,9 @@
 [ADR 0001](adr/0001-milestone-1.md) for the decision. The [functional requirements](../SPEC.md)
 and [benchmark methodology](benchmarks.md) are approved. Performance targets
 remain provisional pending hardware and baseline results. The [implementation
-plan](roadmap.md) was approved on 2026-12-28. Only the [Stage 1 experiment](../stage1/README.md)
-has run. Performance measurements remain outstanding.
+plan](roadmap.md) was approved on 2026-12-28. The [Stage 1 experiment](../stage1/README.md)
+is complete. [Stage 2](stage-2.md) adds in-memory ingestion and exact search.
+Baseline performance evaluation remains outstanding.
 
 ## Goal and boundaries
 
@@ -273,9 +274,10 @@ rust-search-engine bench --index scifact.rse --bundle bundle.json --queries dev-
 
 ## Dependencies and verification
 
-Stage 1 uses only development dependencies and records resolved versions in
-`Cargo.lock`. CLI, application errors and snapshot dependencies below remain
-planned. Use locked builds and verify offline operation after explicit setup.
+Stage 2 promotes the verified ONNX, tokenizer, JSON and hashing dependencies
+to the library. It uses `thiserror` for typed failures. Serde derive remains
+test-only. `Cargo.lock` records resolved versions. CLI and snapshot dependencies
+remain planned. Use locked builds and verify offline operation after explicit setup.
 
 | Dependency | Why include it |
 | --- | --- |

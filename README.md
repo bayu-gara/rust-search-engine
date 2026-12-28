@@ -6,10 +6,10 @@ should find documents about pooling and concurrency, even when the wording
 differs. The planned local API returns ranked documents with their original text.
 Answer generation belongs to the caller.
 
-**Current state** — The [Stage 1 ONNX experiment](stage1/README.md) passed on
-macOS ARM64. The [five-stage plan](docs/roadmap.md) is approved. Ingestion
-and search await review of the Stage 1 results. Numerical performance targets
-remain provisional.
+**Current state** — The [Stage 1 ONNX experiment](stage1/README.md) is approved.
+The Rust library now validates JSONL, embeds documents locally and performs
+exhaustive semantic search in memory. See the [Stage 2 report](docs/stage-2.md)
+for test results and reproduction steps. Numerical targets remain provisional.
 
 ## Why build it?
 
@@ -35,9 +35,10 @@ exact semantic search from the command line.
 
 ## Set up the current checkout
 
-Follow the [Stage 1 setup](stage1/README.md) to prepare assets, generate
-independent reference fixtures and run the offline Rust integration test.
-The application binary still prints `Hello, world!`. No corpus is needed yet.
+Run `cargo test --locked` for the model-free checks. Follow the
+[Stage 1 setup](stage1/README.md) to prepare local assets and reference
+fixtures on macOS ARM64. The [SciFact test](tests/scifact.rs) shows the
+library API. The application binary is still a placeholder.
 
 ## Documentation
 

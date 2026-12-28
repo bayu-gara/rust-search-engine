@@ -2,8 +2,9 @@
 
 **Passed on 2026-12-28.** Three tests passed with network access denied.
 This checks compatibility on one host and seven examples. It provides no
-retrieval quality, performance or cross-platform guarantees. Stage 2 awaits
-review of these results.
+retrieval quality, performance or cross-platform guarantees. The developer
+accepted these results. [Stage 2](../docs/stage-2.md) retains this reference
+check against the application library.
 
 ## Review summary
 
@@ -58,7 +59,7 @@ denies network access to the test process and its children.
 
 ```sh
 .stage1/venv/bin/python stage1/reference.py
-sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked -- --include-ignored --nocapture
+sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked --lib --test onnx -- --include-ignored --nocapture
 cargo fmt --check
 cargo clippy --all-targets --locked --offline -- -D warnings
 ```
