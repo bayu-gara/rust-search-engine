@@ -1,3 +1,5 @@
+mod interactive;
+
 use clap::Parser;
 use rust_search_engine::{
     Error, Format, Index, OnnxEncoder, Scorer, evaluation, read_corpus, snapshot,
@@ -43,17 +45,25 @@ enum Command {
     },
     /// Load a snapshot and embed only the query.
     Search {
-        #[arg(long)]
-        index: PathBuf,
-        #[arg(long)]
-        bundle: PathBuf,
+        #[command(flatten)]
+        options: SearchOptions,
         #[arg(long, value_parser = parse_query)]
         query: String,
-        #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u8).range(1..=100))]
-        top_k: u8,
-        #[arg(long, value_enum, default_value_t=Scorer::default())]
-        scorer: Scorer,
     },
+    /// Search repeatedly with a loaded snapshot and model. Type exit or quit to stop.
+    Interactive(SearchOptions),
+}
+
+#[derive(clap::Args)]
+struct SearchOptions {
+    #[arg(long)]
+    index: PathBuf,
+    #[arg(long)]
+    bundle: PathBuf,
+    #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u8).range(1..=100))]
+    top_k: u8,
+    #[arg(long, value_enum, default_value_t=Scorer::default())]
+    scorer: Scorer,
 }
 
 #[derive(clap::Args)]
@@ -69,12 +79,10 @@ struct Workload {
     queries: PathBuf,
 }
 
-impl Workload {
-    fn open(&self) -> Result<(Index, OnnxEncoder), ExitCode> {
-        let index = snapshot::load(&self.index).map_err(at(&self.index))?;
-        let encoder = OnnxEncoder::from_bundle(&self.bundle).map_err(at(&self.bundle))?;
-        Ok((index.with_scorer(self.scorer), encoder))
-    }
+fn open(index: &Path, bundle: &Path, scorer: Scorer) -> Result<(Index, OnnxEncoder), ExitCode> {
+    let loaded = snapshot::load(index).map_err(at(index))?;
+    let encoder = OnnxEncoder::from_bundle(bundle).map_err(at(bundle))?;
+    Ok((loaded.with_scorer(scorer), encoder))
 }
 
 fn parse_query(query: &str) -> Result<String, String> {
@@ -115,13 +123,13 @@ fn run(command: Command) -> Result<(), ExitCode> {
                 eprintln!("official test judgments are reserved for final reporting");
                 return Err(ExitCode::from(2));
             }
-            let (index, mut encoder) = data.open()?;
+            let (index, mut encoder) = open(&data.index, &data.bundle, data.scorer)?;
             let value = evaluation::evaluate(&index, &mut encoder, &data.queries, &qrels)
                 .map_err(at(&data.queries))?;
             report(value, false)
         }
         Command::Bench { data, .. } => {
-            let (index, mut encoder) = data.open()?;
+            let (index, mut encoder) = open(&data.index, &data.bundle, data.scorer)?;
             let value = evaluation::bench(&index, &mut encoder, &data.queries)
                 .map_err(at(&data.queries))?;
             report(value, false)
@@ -171,24 +179,22 @@ fn run(command: Command) -> Result<(), ExitCode> {
                 true,
             )
         }
-        Command::Search {
-            index,
-            bundle,
-            query,
-            top_k,
-            scorer,
-        } => {
-            let loaded = snapshot::load(&index)
-                .map_err(at(&index))?
-                .with_scorer(scorer);
-            let mut encoder = OnnxEncoder::from_bundle(&bundle).map_err(at(&bundle))?;
+        Command::Search { options, query } => {
+            let (loaded, mut encoder) = open(&options.index, &options.bundle, options.scorer)?;
             let results = loaded
-                .search(&mut encoder, &query, top_k.into())
-                .map_err(at(&bundle))?;
+                .search(&mut encoder, &query, options.top_k.into())
+                .map_err(at(&options.bundle))?;
             report(
                 results.report(encoder.documents_encoded(), start.elapsed()),
                 false,
             )
+        }
+        Command::Interactive(options) => {
+            let (loaded, mut encoder) = open(&options.index, &options.bundle, options.scorer)?;
+            interactive::run(&loaded, &mut encoder, options.top_k.into()).map_err(|e| {
+                eprintln!("interactive search: {e}");
+                ExitCode::FAILURE
+            })
         }
     }
 }

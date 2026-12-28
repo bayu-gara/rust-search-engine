@@ -1,0 +1,9 @@
+{"id":"pool","title":"Database connection pooling","content":"Reuse a bounded pool of database connections to avoid opening a new connection for every request."}
+{"id":"cache","title":"Cache expiration","content":"Set a time to live on frequently read values so cached data can be refreshed."}
+{"id":"backup","title":"Backups","content":"Restore a database backup in a separate environment to verify recovery."}
+{"id":"queue","title":"Message delivery","content":"Consumers acknowledge messages after processing to support reliable retries."}
+{"id":"index","title":"Index selection","content":"An index on frequently filtered columns can reduce the number of database rows scanned."}
+{"id":"rust","title":"Ownership in Rust","content":"A borrowed slice lets a function read an array without copying its elements."}
+{"id":"unicode","title":"Unicode text","content":"A string containing café or 東京 uses a variable number of UTF-8 bytes."}
+{"id":"trace","title":"Request tracing","content":"Trace identifiers correlate activity across service boundaries."}
+{"id":"disk","title":"Atomic file replacement","content":"Write a complete temporary file before renaming it over an existing snapshot."}

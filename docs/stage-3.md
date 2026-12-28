@@ -79,8 +79,10 @@ on the small corpus and used default K for the full reload.
 
 ## Reproduce
 
-Complete [setup](../README.md#set-up-the-current-checkout) including the
-independent reference fixture. Run from the repository root. The first
+Complete [native setup](../README.md#set-up-the-current-checkout),
+[prepare SciFact](../README.md#prepare-scifact) and generate the
+[independent reference fixture](../stage1/README.md#reproduce-on-macos-arm64).
+Run from the repository root. The first
 corpus test recomputes the in-memory reference. The CLI build replaces
 `.stage1/scifact.rse`. The last test command skips only the expensive
 in-memory rebuild and includes the fresh-process search.

@@ -42,6 +42,7 @@ Keep interfaces small and concrete. Fallible operations return a typed `Result`.
 | Location | Responsibility and interface |
 | --- | --- |
 | `src/main.rs` | Parse CLI arguments, load local configuration, call the library, serialize output and map errors to exit codes. |
+| `src/interactive.rs` | Prompt for queries and display ranked excerpts using the same loaded index and encoder. |
 | `src/lib.rs` | Coordinate `build(input, encoder, destination)` and `search(&Index, &mut encoder, query, k)`. Resolve hits to borrowed documents only at the output boundary. |
 | `src/document.rs` | `read_corpus(reader, format) → ValidatedCorpus` owns validated records, source digest and row order. Keep construction private so a partially read corpus cannot enter inference. |
 | `src/embedding.rs` | `OnnxEncoder::from_bundle(path)` checks the local descriptor, then `open(root)` verifies assets and loads the tokenizer and CPU session. The `Encoder` trait exposes the contract, `encode_documents(&[Document])` and `encode_query(&str)`. |
@@ -102,7 +103,10 @@ Use the publisher's [BGE-small-en-v1.5 revision](https://huggingface.co/BAAI/bge
 and [configuration](https://huggingface.co/BAAI/bge-small-en-v1.5/blob/main/config.json)
 inform the candidate contract. The artifact metadata below has been checked
 against the publishers. Stage 1 verified local loading, tensor signatures and
-reference parity on the observed macOS ARM64 host.
+reference parity on the observed macOS ARM64 host. The [Linux package](portability.md)
+uses the same pinned encoding and format. Rust selects the CPU runtime library
+at compile time for the target OS and architecture. Asset preparation verifies
+the archive and extracted library, and the CLI rechecks the library before use.
 
 | Artifact | Published SHA-256 to verify during explicit setup |
 | --- | --- |
@@ -246,13 +250,14 @@ not invalidate an index. Loading never invokes document inference.
 
 ## CLI and failure behavior
 
-`build`, `search`, `evaluate` and `bench` each operate on one explicit snapshot
+All CLI commands operate on one explicit snapshot
 path. [Stage 4](stage-4.md#reproduction-and-evidence) includes the macOS
 counter requirements and reproducible commands.
 
 ```text
 rust-search-engine build --format beir --corpus corpus.jsonl --bundle bundle.json --index scifact.rse
 rust-search-engine search --index scifact.rse --bundle bundle.json --query "How does aspirin affect platelets?" --top-k 10
+rust-search-engine interactive --index scifact.rse --bundle bundle.json --top-k 3
 rust-search-engine evaluate --index scifact.rse --bundle bundle.json --queries queries.jsonl --qrels qrels/train.tsv
 rust-search-engine bench --index scifact.rse --bundle bundle.json --queries dev-queries.jsonl --top-k 10
 ```
@@ -263,12 +268,17 @@ rust-search-engine bench --index scifact.rse --bundle bundle.json --queries dev-
   before tokenization. Within the cap report token truncation. Return ordered
   results with ID, title, content, optional URL and metadata, similarity score,
   query truncation and elapsed time. Omit absent fields. Scores are similarities.
+- `interactive` borrows the index and mutable ONNX session for the entire
+  prompt loop. Each line calls the same `Index::search` as `search`. Report
+  invalid queries and retry. Stop on EOF, `exit`, `quit` or operational failure.
+  Display titles (ID if blank), similarities, available URLs and short excerpts.
 - `evaluate` selects only query IDs with development judgments. `bench` takes
   the corresponding preselected development queries and fixes K at 10.
   Use [the preparation script](../stage4/prepare.py) for both commands.
   Both emit JSON reports with configuration and workload identity.
-- Write machine-readable output to stdout and progress, warnings and diagnostics
-  to stderr. Use a typed error enum for usage, invalid data, missing assets,
+- Write JSON to stdout except for the human-readable interactive session.
+  Send progress, warnings and diagnostics to stderr.
+  Use a typed error enum for usage, invalid data, missing assets,
   inference, incompatible or corrupt snapshots, I/O and evaluation failures.
   Preserve underlying errors with the path, line, document ID, batch or
   expected versus observed shape as applicable. No panics on external input.

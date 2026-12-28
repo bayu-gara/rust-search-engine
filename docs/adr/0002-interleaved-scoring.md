@@ -1,7 +1,7 @@
 # 0002 — Interleaved exact scoring
 
 **Selected on 2026-12-29 under the approved Stage 5 decision rule.**
-The results are ready for developer review.
+The developer approved the Stage 5 results and the interleaved default.
 
 ## Context
 

@@ -14,7 +14,20 @@ use std::{
 use tokenizers::{EncodeOptions, PaddingParams, Tokenizer, TruncationParams};
 
 const LIMIT: usize = 512;
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const RUNTIME: &str = "onnxruntime-osx-arm64-1.24.4/lib/libonnxruntime.dylib";
+#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+const RUNTIME: &str = "onnxruntime-linux-aarch64-1.24.4/lib/libonnxruntime.so.1.24.4";
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+const RUNTIME: &str = "onnxruntime-linux-x64-1.24.4/lib/libonnxruntime.so.1.24.4";
+#[cfg(not(any(
+    all(target_os = "macos", target_arch = "aarch64"),
+    all(
+        target_os = "linux",
+        any(target_arch = "aarch64", target_arch = "x86_64")
+    )
+)))]
+compile_error!("Supported ONNX targets are macOS ARM64 and Linux ARM64/AMD64");
 pub(crate) const CONTRACT: &str =
     "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a:cls-l2-v1";
 const PREFIX: &str = "Represent this sentence for searching relevant passages: ";

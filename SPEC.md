@@ -11,10 +11,12 @@ local exact retrieval. The larger workload and service targets remain untested.
 
 **[Milestone 1 architecture](docs/architecture.md) approved with conditions
 on 2026-12-28.** The [five-stage plan](docs/roadmap.md) was approved on
-2026-12-28. Stages 1 through 4 are approved, including the
-[exact-search baseline](docs/stage-4.md). The approved Stage 5 experiment
-interleaves four independent document scores while retaining the reference.
-The [paired results](docs/stage-5.md) are ready for review.
+2026-12-28. All five stages and the [paired results](docs/stage-5.md) are
+approved. Milestone 1 functionality is complete. [Linux packaging](docs/portability.md)
+retains the same encoding contract, v1 snapshot and offline search behavior.
+The requested interactive CLI reuses the loaded index and ONNX session across
+queries. It presents ranked excerpts, recovers from invalid queries and exits
+on `exit`, `quit` or EOF. Single-query `search` retains its JSON contract.
 
 ## Confirmed scope
 

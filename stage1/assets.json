@@ -1,4 +1,8 @@
 {
+  "onnxruntime-linux-aarch64-1.24.4.tgz": "866109a9248d057671a039b9d725be4bd86888e3754140e6701ec621be9d4d7e",
+  "onnxruntime-linux-aarch64-1.24.4/lib/libonnxruntime.so.1.24.4": "52b2a0e75e79468404284fec38ad5ee1a7a996232274f5e1b84f3e793fb07554",
+  "onnxruntime-linux-x64-1.24.4.tgz": "3a211fbea252c1e66290658f1b735b772056149f28321e71c308942cdb54b747",
+  "onnxruntime-linux-x64-1.24.4/lib/libonnxruntime.so.1.24.4": "d132535d051344ff5c64c9c200004150559049a81ed330eb4422c1962fb6b7e4",
   "onnxruntime-osx-arm64-1.24.4.tgz": "93787795f47e1eee369182e43ed51b9e5da0878ab0346aecf4258979b8bba989",
   "onnxruntime-osx-arm64-1.24.4/lib/libonnxruntime.dylib": "872533f130f1839a5bc01788ddb4f75c83a189763441ba1178788ed965449289",
   "model.onnx": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",

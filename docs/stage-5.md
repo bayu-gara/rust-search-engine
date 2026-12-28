@@ -160,6 +160,8 @@ The comparison verifies that inputs stay unchanged across trials.
 python3 stage5/summarize.py
 
 # Rebuild both commits from Git archives, then compare rankings and time four pairs.
+# The comparison reads the Stage 4 path. Preserve any existing benchmark snapshot.
+cp -n .stage1/indexes/native-scifact.rse .stage1/stage4/scifact.rse
 python3 -B stage5/build.py
 python3 stage5/compare.py
 python3 stage5/summarize.py .stage1/stage5/scifact.json.gz

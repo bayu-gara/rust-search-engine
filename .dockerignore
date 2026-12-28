@@ -1,0 +1,8 @@
+**
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
+!stage1/
+!stage1/assets.json
+!stage1/bundle.json

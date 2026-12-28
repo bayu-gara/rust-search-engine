@@ -2,8 +2,9 @@ use rust_search_engine::snapshot;
 use serde_json::{Value, json};
 use std::{
     fs,
+    io::{BufRead, BufReader, Read, Write},
     path::Path,
-    process::{Command, Output},
+    process::{Command, Output, Stdio},
 };
 use tempfile::tempdir;
 
@@ -75,6 +76,85 @@ fn invalid_arguments_fail_before_opening_files() {
     }
     failure(cli(&["build", "--format", "invalid"]), 2, "--format");
     failure(cli(&["unknown"]), 2, "error");
+    failure(
+        cli(&[
+            "interactive",
+            "--index",
+            "missing",
+            "--bundle",
+            "missing",
+            "--top-k",
+            "0",
+        ]),
+        2,
+        "--top-k",
+    );
+}
+
+#[test]
+#[ignore = "requires prepared Stage 1 assets"]
+fn interactive_reuses_loaded_files_and_recovers_from_bad_queries() {
+    let dir = tempdir().unwrap();
+    let corpus = dir.path().join("corpus");
+    let index = dir.path().join("index");
+    let bundle = dir.path().join("bundle.json");
+    let mut settings: Value = serde_json::from_slice(&fs::read(BUNDLE).unwrap()).unwrap();
+    settings["root"] = json!(Path::new(".stage1").canonicalize().unwrap());
+    fs::write(&bundle, settings.to_string()).unwrap();
+    let doc =
+        json!({"id":"a","title":"A title","content":"é".repeat(210),"url":"https://example.org"});
+    fs::write(&corpus, doc.to_string()).unwrap();
+    success(build(&corpus, &index, BUNDLE));
+    let single = success(search(&index, BUNDLE, "Rust"));
+    let score = single["results"][0]["score"].as_f64().unwrap();
+    let mut command = Command::new(env!("CARGO_BIN_EXE_rust-search-engine"));
+    command
+        .arg("interactive")
+        .arg("--index")
+        .arg(&index)
+        .arg("--bundle")
+        .arg(&bundle)
+        .args(["--top-k", "1"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+
+    // EOF, even without a final newline, must finish after processing the last query.
+    let mut eof = command.spawn().unwrap();
+    eof.stdin.take().unwrap().write_all(b"Rust").unwrap();
+    let output = eof.wait_with_output().unwrap();
+    assert!(output.status.success());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("1. A title"));
+
+    let mut child = command.spawn().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut header = String::new();
+    stdout.read_line(&mut header).unwrap();
+    stdout.read_line(&mut header).unwrap();
+    assert!(header.ends_with("What do you want to find?\n"));
+    // Any attempt to reopen the index or descriptor after startup will fail.
+    fs::remove_file(index).unwrap();
+    fs::remove_file(bundle).unwrap();
+    let mut input = child.stdin.take().unwrap();
+    input.write_all(b"   \n\xff\n").unwrap();
+    writeln!(input, "{}", "é".repeat(2049)).unwrap();
+    writeln!(input, "Rust\r\n{}\n QUIT \nignored", "test ".repeat(512)).unwrap();
+    drop(input);
+    let mut body = String::new();
+    stdout.read_to_string(&mut body).unwrap();
+    let result = child.wait_with_output().unwrap();
+    assert!(result.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&result.stderr)
+            .matches("invalid query")
+            .count(),
+        3
+    );
+    assert_eq!(body.matches("What do you want to find?").count(), 5);
+    assert!(body.contains(&format!("1. A title  (similarity {score:.6})")));
+    assert_eq!(body.matches("https://example.org").count(), 2);
+    assert!(body.contains(&format!("{}…", "é".repeat(200))));
+    assert!(body.contains("Query truncated"));
 }
 
 #[test]

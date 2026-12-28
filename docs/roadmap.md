@@ -1,14 +1,16 @@
 # Milestone 1 portfolio checkpoint
 
-**Five-stage plan approved on 2026-12-28.** Stages 1 through 4 accepted.
-The approved Stage 5 experiment is complete and ready for review.
+**Five-stage plan approved on 2026-12-28.** All five stages are approved.
+Milestone 1 functionality is complete. Release preparation covers
+[Docker portability](portability.md), the interactive CLI and the
+[public README](../README.md).
 [Functional requirements](../SPEC.md), [benchmark methodology](benchmarks.md)
 and [technical architecture](architecture.md) are approved. Numerical targets
 remain provisional for larger workloads.
 
 **Goal in 4–7 focused working days** — Demonstrate offline SciFact search,
-explain retrieval quality and show one reproducible optimization experiment
-for the Exa application. The estimates include tests and documentation.
+explain retrieval quality and show one reproducible optimization experiment.
+The estimates include tests and documentation.
 Four days assumes straightforward model setup. If compatibility takes longer,
 revisit the estimate before cutting correctness checks.
 
@@ -52,7 +54,7 @@ revisit the estimate before cutting correctness checks.
 
 ### 5. One measured exact-search optimization · 0.5–1.5 days
 
-**Ready for review.** [Four matched pairs](stage-5.md) supported selecting
+**Completed and approved.** [Four matched pairs](stage-5.md) supported selecting
 the four-row scorer by default. The scalar reference remains available.
 
 - **Needs** — Stage 4 profile, saved reference results and a fixed workload.
