@@ -1,0 +1,11 @@
+{
+  "onnxruntime-osx-arm64-1.24.4.tgz": "93787795f47e1eee369182e43ed51b9e5da0878ab0346aecf4258979b8bba989",
+  "onnxruntime-osx-arm64-1.24.4/lib/libonnxruntime.dylib": "872533f130f1839a5bc01788ddb4f75c83a189763441ba1178788ed965449289",
+  "model.onnx": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+  "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+  "tokenizer_config.json": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+  "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+  "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+  "config.json": "094f8e891b932f2000c92cfc663bac4c62069f5d8af5b5278c4306aef3084750",
+  "model.safetensors": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad"
+}
