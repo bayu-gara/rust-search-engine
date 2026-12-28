@@ -1,5 +1,7 @@
 use clap::Parser;
-use rust_search_engine::{Error, Format, Index, OnnxEncoder, evaluation, read_corpus, snapshot};
+use rust_search_engine::{
+    Error, Format, Index, OnnxEncoder, Scorer, evaluation, read_corpus, snapshot,
+};
 use serde_json::{Value, json};
 use std::{
     fs::File,
@@ -49,11 +51,15 @@ enum Command {
         query: String,
         #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u8).range(1..=100))]
         top_k: u8,
+        #[arg(long, value_enum, default_value_t=Scorer::default())]
+        scorer: Scorer,
     },
 }
 
 #[derive(clap::Args)]
 struct Workload {
+    #[arg(long, value_enum, default_value_t=Scorer::default())]
+    scorer: Scorer,
     #[arg(long)]
     index: PathBuf,
     #[arg(long)]
@@ -67,7 +73,7 @@ impl Workload {
     fn open(&self) -> Result<(Index, OnnxEncoder), ExitCode> {
         let index = snapshot::load(&self.index).map_err(at(&self.index))?;
         let encoder = OnnxEncoder::from_bundle(&self.bundle).map_err(at(&self.bundle))?;
-        Ok((index, encoder))
+        Ok((index.with_scorer(self.scorer), encoder))
     }
 }
 
@@ -170,8 +176,11 @@ fn run(command: Command) -> Result<(), ExitCode> {
             bundle,
             query,
             top_k,
+            scorer,
         } => {
-            let loaded = snapshot::load(&index).map_err(at(&index))?;
+            let loaded = snapshot::load(&index)
+                .map_err(at(&index))?
+                .with_scorer(scorer);
             let mut encoder = OnnxEncoder::from_bundle(&bundle).map_err(at(&bundle))?;
             let results = loaded
                 .search(&mut encoder, &query, top_k.into())

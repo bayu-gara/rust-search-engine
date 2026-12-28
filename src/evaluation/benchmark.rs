@@ -1,5 +1,7 @@
 use super::{Queries, identity, queries, read};
-use crate::{Encoder, Error, Index, OnnxEncoder, Result};
+use crate::{
+    Document, Encoder, Error, Index, OnnxEncoder, Result, Scorer, UnitVector, VectorStore,
+};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::{hint::black_box, path::Path, process::Command, time::Instant};
@@ -140,6 +142,28 @@ fn profile(
     )
 }
 
+fn time_vector(
+    store: &VectorStore,
+    docs: &[Document],
+    query: &UnitVector,
+    scorer: Scorer,
+) -> Result<Sample> {
+    let start = Instant::now();
+    let mut scoring_ns = 0;
+    let hits = store.rank(docs, query, K, scorer, || {
+        scoring_ns = start.elapsed().as_nanos() as u64;
+    })?;
+    let elapsed_ns = start.elapsed().as_nanos() as u64;
+    black_box(hits);
+    Ok(Sample {
+        elapsed_ns,
+        stages: Stages::Vector {
+            scoring_ns,
+            selection_ns: elapsed_ns - scoring_ns,
+        },
+    })
+}
+
 /// Each profile is sequential and closed-loop. A failed call invalidates the run.
 pub fn bench(index: &Index, encoder: &mut OnnxEncoder, path: &Path) -> Result<Value> {
     let input = read(path)?;
@@ -150,21 +174,12 @@ pub fn bench(index: &Index, encoder: &mut OnnxEncoder, path: &Path) -> Result<Va
         .collect::<Result<Vec<_>>>()?;
     let truncated = precomputed.iter().filter(|e| e.truncated).count();
     let vector = profile(&selected, |i, _| {
-        let query = &precomputed[i].vector;
-        let start = Instant::now();
-        let mut scoring_ns = 0;
-        let hits = index.vectors.rank(index.documents(), query, K, || {
-            scoring_ns = start.elapsed().as_nanos() as u64;
-        })?;
-        let elapsed_ns = start.elapsed().as_nanos() as u64;
-        black_box(hits);
-        Ok(Sample {
-            elapsed_ns,
-            stages: Stages::Vector {
-                scoring_ns,
-                selection_ns: elapsed_ns - scoring_ns,
-            },
-        })
+        time_vector(
+            &index.vectors,
+            index.documents(),
+            &precomputed[i].vector,
+            index.scorer,
+        )
     })?;
     drop(precomputed);
     let text = profile(&selected, |_, text| {
@@ -191,6 +206,9 @@ pub fn bench(index: &Index, encoder: &mut OnnxEncoder, path: &Path) -> Result<Va
         "clients":1,"response_cache":false,"vector_capacity_bytes":index.vectors.capacity_bytes(),
         "vector":vector,"text":text}))
 }
+
+#[cfg(test)]
+mod synthetic;
 
 #[cfg(test)]
 mod tests {

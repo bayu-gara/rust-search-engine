@@ -135,7 +135,7 @@ fn identity(index: &Index, input: &str, selected: &Queries, k: usize) -> Result<
         "documents":index.documents().len(),"encoding":embedding::encoding()?,
         "queries_sha256":format!("{:x}",Sha256::digest(input)),
         "query_count":selected.len(),"order":"ascending UTF-8 ID","k":k,
-        "retrieval":"exhaustive f64 dot product, full sort, ID ties"
+        "retrieval":"exhaustive f64 dot product, full sort, ID ties", "scorer":index.scorer
     }))
 }
 

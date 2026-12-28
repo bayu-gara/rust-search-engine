@@ -1,6 +1,6 @@
 # Stage 4 — SciFact development baseline
 
-**Ready for review.** The reference still widens both Float32 operands before
+**Completed and approved at `5af1f55`.** The reference still widens both Float32 operands before
 multiplication, accumulates each dot product in scalar Float64 order and fully
 sorts all 5,183 hits by descending score then ascending ID. No candidate
 optimization was implemented.
@@ -87,7 +87,7 @@ retrieval and other overhead in the remainder. Percentiles are independent.
 model verification, model initialization and snapshot loading on each launch.
 Stage 5 concerns the exact engine, where scoring dominates selection.
 
-**One proposed experiment, pending approval** — Interleave dot products for
+**Approved Stage 5 experiment** — Interleave dot products for
 four adjacent document rows in a separate safe Rust scorer. Four independent
 Float64 accumulators could reduce stalls from dependent additions while
 preserving each row's component order. Handle leftover rows with the reference

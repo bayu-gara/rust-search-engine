@@ -2,6 +2,15 @@ use crate::{Document, Error, Result};
 
 pub const DIM: usize = 384;
 
+/// Both scorers visit every row and share the same full sort.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Scorer {
+    #[default]
+    Reference,
+    Interleaved,
+}
+
 fn norm(row: &[f32]) -> f64 {
     row.iter()
         .map(|&x| f64::from(x).powi(2))
@@ -70,21 +79,13 @@ impl VectorStore {
         self.0.capacity() * size_of::<f32>()
     }
 
-    pub fn exact_top_k<'a>(
-        &self,
-        docs: &'a [Document],
-        query: &UnitVector,
-        k: usize,
-    ) -> Result<Vec<Hit<'a>>> {
-        self.rank(docs, query, k, || {})
-    }
-
     /// The benchmark observes the boundary between scoring and selection.
     pub fn rank<'a>(
         &self,
         docs: &'a [Document],
         query: &UnitVector,
         k: usize,
+        scorer: Scorer,
         scored: impl FnOnce(),
     ) -> Result<Vec<Hit<'a>>> {
         validate_k(k)?;
@@ -92,7 +93,31 @@ impl VectorStore {
             return Err(Error::Vector("document and vector counts differ"));
         }
         let mut hits = Vec::with_capacity(docs.len());
-        for (document, row) in docs.iter().zip(self.rows()) {
+        if scorer == Scorer::Interleaved {
+            for [a, b, c, d] in self.rows().as_chunks::<4>().0 {
+                // One dependency chain per document. No reassociation across dimensions.
+                let mut sums = [0.0_f64; 4];
+                for (i, &component) in query.values().iter().enumerate() {
+                    let q = f64::from(component);
+                    sums[0] += f64::from(a[i]) * q;
+                    sums[1] += f64::from(b[i]) * q;
+                    sums[2] += f64::from(c[i]) * q;
+                    sums[3] += f64::from(d[i]) * q;
+                }
+                for score in sums {
+                    if !score.is_finite() {
+                        return Err(Error::Vector("non-finite similarity"));
+                    }
+                    hits.push(Hit {
+                        document: &docs[hits.len()],
+                        score,
+                    });
+                }
+            }
+        }
+        // The original scalar loop scores all reference rows or the final 0–3 rows.
+        let start = hits.len();
+        for (document, row) in docs[start..].iter().zip(&self.rows()[start..]) {
             let mut score = 0.0_f64;
             for (&x, &y) in row.iter().zip(query.values()) {
                 score += f64::from(x) * f64::from(y);
@@ -151,12 +176,49 @@ mod tests {
             store.push(&query);
         }
         let mut calls = 0;
-        let profiled = store.rank(&docs, &query, 10, || calls += 1).unwrap();
-        let reference = store.exact_top_k(&docs, &query, 10).unwrap();
+        let profiled = store
+            .rank(&docs, &query, 10, Scorer::Interleaved, || calls += 1)
+            .unwrap();
+        let reference = store
+            .rank(&docs, &query, 10, Scorer::Reference, || {})
+            .unwrap();
         assert_eq!(calls, 1);
         assert_eq!(profiled.len(), 10);
         for (a, b) in profiled.iter().zip(reference) {
             assert_eq!((&a.document.id, a.score), (&b.document.id, b.score));
+        }
+    }
+
+    #[test]
+    fn interleaving_preserves_signed_scores_and_every_tail_length() {
+        let mut docs = Vec::new();
+        let mut store = VectorStore::with_rows(15).unwrap();
+        let query =
+            UnitVector::normalize(&std::array::from_fn::<_, DIM, _>(|i| (i % 13) as f32 - 6.))
+                .unwrap();
+        for n in 0..15 {
+            let mut values = [0.; DIM];
+            for (i, x) in values.iter_mut().enumerate() {
+                *x = ((i * (n + 1) + n) % 23) as f32 - 11.;
+            }
+            store.push(&UnitVector::normalize(&values).unwrap());
+            docs.push(Document {
+                id: n.to_string(),
+                title: String::new(),
+                content: "text".into(),
+                url: None,
+                metadata: None,
+            });
+            for k in [1, 3, 10, 100] {
+                let rank = |scorer| store.rank(&docs, &query, k, scorer, || {}).unwrap();
+                let reference = rank(Scorer::Reference);
+                let actual = rank(Scorer::Interleaved);
+                assert_eq!(reference.len(), actual.len());
+                for (a, b) in reference.iter().zip(actual) {
+                    assert_eq!(a.document.id, b.document.id);
+                    assert_eq!(a.score.to_bits(), b.score.to_bits());
+                }
+            }
         }
     }
 

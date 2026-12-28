@@ -1,7 +1,7 @@
 # Milestone 1 portfolio checkpoint
 
-**Five-stage plan approved on 2026-12-28.** Stages 1 through 3 accepted.
-Stage 4 measured and awaiting review. Stage 5 has not started.
+**Five-stage plan approved on 2026-12-28.** Stages 1 through 4 accepted.
+The Stage 5 four-row scoring experiment is approved.
 [Functional requirements](../SPEC.md), [benchmark methodology](benchmarks.md)
 and [technical architecture](architecture.md) are approved. Numerical targets
 remain provisional pending hardware and baseline results.
@@ -43,7 +43,7 @@ revisit the estimate before cutting correctness checks.
 
 ### 4. Relevance and performance baseline · 1–1.5 days
 
-**Ready for review.** See the [SciFact development baseline and raw evidence](stage-4.md).
+**Completed and approved.** See the [SciFact development baseline and raw evidence](stage-4.md).
 
 - **Needs** — Stage 3 snapshot, SciFact train judgments, development queries and verified host measurement tools.
 - **Deliver** — `evaluate` and `bench`, raw samples and a reproducible release baseline. Profile scoring and selection separately to identify a bottleneck.
@@ -52,8 +52,8 @@ revisit the estimate before cutting correctness checks.
 
 ### 5. One measured exact-search optimization · 0.5–1.5 days
 
-**Proposal only.** [Interleave four independent row scores](stage-4.md#profile-and-stage-5-proposal)
-to target the measured scoring cost. Await approval before implementation.
+**Approved experiment.** [Interleave four independent row scores](stage-4.md#profile-and-stage-5-proposal)
+to target the measured scoring cost. Alternate matched trials in both orders.
 
 - **Needs** — Stage 4 profile, saved reference results and a fixed workload.
 - **Deliver** — One targeted change and a before/after table. Consider bounded-heap Top-K if selection time or scratch space is material. Otherwise address the measured bottleneck.

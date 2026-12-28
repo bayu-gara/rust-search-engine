@@ -11,9 +11,9 @@ and baseline measurements have been reviewed.
 
 **[Milestone 1 architecture](docs/architecture.md) approved with conditions
 on 2026-12-28.** The [five-stage plan](docs/roadmap.md) was approved on
-2026-12-28. Stages 1 through 3 are approved, including the
-[offline snapshot and restart results](docs/stage-3.md). Stage 4 covers
-development relevance and exact-search baseline measurements.
+2026-12-28. Stages 1 through 4 are approved, including the
+[exact-search baseline](docs/stage-4.md). The approved Stage 5 experiment
+interleaves four independent document scores while retaining the reference.
 
 ## Confirmed scope
 

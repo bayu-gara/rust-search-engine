@@ -178,6 +178,7 @@ fn decode(file: File) -> Result<Index> {
     Ok(Index {
         corpus,
         vectors,
+        scorer: crate::Scorer::default(),
         contract: embedding::CONTRACT,
         stats: m.stats,
     })

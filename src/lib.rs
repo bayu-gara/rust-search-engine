@@ -14,7 +14,7 @@ use std::{
     time::{Duration, Instant},
 };
 use vector::VectorStore;
-pub use vector::{DIM, Hit, UnitVector};
+pub use vector::{DIM, Hit, Scorer, UnitVector};
 
 const BATCH_SIZE: usize = 8;
 
@@ -23,6 +23,7 @@ const BATCH_SIZE: usize = 8;
 pub struct Index {
     corpus: ValidatedCorpus,
     vectors: VectorStore,
+    scorer: Scorer,
     contract: &'static str,
     pub stats: BuildStats,
 }
@@ -100,6 +101,7 @@ impl Index {
         Ok(Self {
             corpus,
             vectors,
+            scorer: Scorer::default(),
             contract: encoder.contract(),
             stats: BuildStats {
                 truncated_ids,
@@ -121,9 +123,16 @@ impl Index {
         self.corpus.source_sha256()
     }
 
-    /// Full-sort reference over every row. K must be in 1..=100.
+    /// Select the runtime scorer without modifying the snapshot or copying rows.
+    pub fn with_scorer(mut self, scorer: Scorer) -> Self {
+        self.scorer = scorer;
+        self
+    }
+
+    /// Full-sort exact search over every row. K must be in 1..=100.
     pub fn exact_top_k(&self, query: &UnitVector, k: usize) -> Result<Vec<Hit<'_>>> {
-        self.vectors.exact_top_k(self.documents(), query, k)
+        self.vectors
+            .rank(self.documents(), query, k, self.scorer, || {})
     }
 
     /// Only the returned documents borrow from the index. The mutable encoder
