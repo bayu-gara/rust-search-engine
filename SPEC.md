@@ -6,14 +6,15 @@ Discuss material changes with the user, document them here and obtain renewed
 approval before implementing them.
 
 **[Revised benchmark methodology](docs/benchmarks.md) approved on 2026-12-28.**
-Numerical performance targets remain provisional until the development hardware
-and baseline measurements have been reviewed.
+Numerical targets remain provisional. The approved SciFact baseline covers
+local exact retrieval. The larger workload and service targets remain untested.
 
 **[Milestone 1 architecture](docs/architecture.md) approved with conditions
 on 2026-12-28.** The [five-stage plan](docs/roadmap.md) was approved on
 2026-12-28. Stages 1 through 4 are approved, including the
 [exact-search baseline](docs/stage-4.md). The approved Stage 5 experiment
 interleaves four independent document scores while retaining the reference.
+The [paired results](docs/stage-5.md) are ready for review.
 
 ## Confirmed scope
 
@@ -62,7 +63,7 @@ Example of a single normalized record with optional fields present
   relevance, ANN accuracy, latency, throughput, errors, CPU, memory, storage
   and build costs under the [benchmark protocol](docs/benchmarks.md).
   All targets, including reliability and dataset scale, remain provisional
-  until the hardware and exact baseline are validated and gates are reviewed.
+  until each workload and its acceptance criteria have been reviewed.
 
 ## Proposed first milestone acceptance
 

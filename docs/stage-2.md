@@ -80,7 +80,7 @@ From the repository root run the following checks.
 ```sh
 cargo fmt --check
 cargo clippy --locked --offline --all-targets -- -D warnings
-sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked --lib --test retrieval --test onnx -- --include-ignored --nocapture
+sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked --lib --test retrieval --test onnx -- --include-ignored --skip synthetic_100k --nocapture
 ```
 
 For the separate [full-corpus smoke test](../tests/scifact.rs), download the

@@ -3,11 +3,11 @@
 **Architecture approved with conditions on 2026-12-28.** See
 [ADR 0001](adr/0001-milestone-1.md) for the decision. The [functional requirements](../SPEC.md)
 and [benchmark methodology](benchmarks.md) are approved. Performance targets
-remain provisional pending hardware and baseline results. The [implementation
+remain provisional for larger workloads. The [implementation
 plan](roadmap.md) was approved on 2026-12-28. The [Stage 1 experiment](../stage1/README.md)
 and [Stage 2 exact retrieval](stage-2.md) are approved. [Stage 3](stage-3.md)
 adds persistence and offline CLI commands. [Stage 4](stage-4.md) records the
-development baseline for review.
+approved development baseline. [Stage 5](stage-5.md) compares both exact scorers.
 
 ## Goal and boundaries
 
@@ -52,7 +52,7 @@ Keep interfaces small and concrete. Fallible operations return a typed `Result`.
 | `tests/` | Exercise public contracts, CLI behavior, offline model parity and snapshot failure cases. |
 
 Use a trait only at the model boundary where tests need a substitute. Concrete
-types suffice for the single storage format and scorer. Encoders borrow input
+types suffice for the single storage format and two scorers. Encoders borrow input
 text and own their outputs. The index owns its data independently of the ONNX
 session, so vector retrieval and reload checks need no inference.
 
@@ -178,18 +178,14 @@ Keep this path available as the ranking oracle and unoptimized timing baseline.
 
 ### Optimized exact search
 
-Only after profiling the recorded baseline, test one change in a separately
-measurable path. Both paths score every row and use the same ranking contract.
-If selection or scratch memory matters, a bounded heap reduces selection work
-to O(N log K) and temporary space to O(K), with extra care at tied cutoffs.
-If scoring dominates, investigate that cost instead. Keep the reference
-unchanged. Use a direct function call for each path in the harness. Avoid a
-plugin framework, parallelism or unsafe code for this checkpoint.
-
-Compare ordered IDs and scores on identical fixtures and development queries.
-Require identical IDs in order and scores within the agreed tolerance. Retain
-the candidate as the default only if matched trials show a repeatable benefit
-without a material regression. Report neutral or negative results as measured.
+The Stage 4 profile attributed 78% of vector time to scoring. Stage 5
+interleaves four independent document sums, preserving the scalar component
+order and using the reference loop for up to three remaining rows. Both
+paths share validation, full sorting, tie handling and the snapshot format.
+The [matched comparison](stage-5.md) supports the interleaved default.
+Use `--scorer reference` or `--scorer interleaved` with `search`, `evaluate`
+or `bench`. The library selects the same paths with `Index::with_scorer`.
+See [ADR 0002](adr/0002-interleaved-scoring.md) for the decision and alternatives.
 
 ## Persistence and atomic publication
 

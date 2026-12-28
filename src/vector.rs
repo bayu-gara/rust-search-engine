@@ -6,8 +6,8 @@ pub const DIM: usize = 384;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum, serde::Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Scorer {
-    #[default]
     Reference,
+    #[default]
     Interleaved,
 }
 

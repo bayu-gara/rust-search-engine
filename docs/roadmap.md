@@ -1,10 +1,10 @@
 # Milestone 1 portfolio checkpoint
 
 **Five-stage plan approved on 2026-12-28.** Stages 1 through 4 accepted.
-The Stage 5 four-row scoring experiment is approved.
+The approved Stage 5 experiment is complete and ready for review.
 [Functional requirements](../SPEC.md), [benchmark methodology](benchmarks.md)
 and [technical architecture](architecture.md) are approved. Numerical targets
-remain provisional pending hardware and baseline results.
+remain provisional for larger workloads.
 
 **Goal in 4–7 focused working days** — Demonstrate offline SciFact search,
 explain retrieval quality and show one reproducible optimization experiment
@@ -52,8 +52,8 @@ revisit the estimate before cutting correctness checks.
 
 ### 5. One measured exact-search optimization · 0.5–1.5 days
 
-**Approved experiment.** [Interleave four independent row scores](stage-4.md#profile-and-stage-5-proposal)
-to target the measured scoring cost. Alternate matched trials in both orders.
+**Ready for review.** [Four matched pairs](stage-5.md) supported selecting
+the four-row scorer by default. The scalar reference remains available.
 
 - **Needs** — Stage 4 profile, saved reference results and a fixed workload.
 - **Deliver** — One targeted change and a before/after table. Consider bounded-heap Top-K if selection time or scratch space is material. Otherwise address the measured bottleneck.

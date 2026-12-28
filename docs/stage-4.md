@@ -165,8 +165,10 @@ can miss peaks. Fresh CLI peak RSS uses `wait4`. Server RSS remains unmeasured.
 Follow [setup](../README.md#set-up-the-current-checkout) first. From the
 repository root run the following commands. The check reads archived reports.
 New output goes into the ignored working directory. The build command
-replaces only the separate Stage 4 snapshot. To reproduce the measured
-builder exactly, build it at the base commit before applying Stage 4.
+replaces only the separate Stage 4 snapshot. Run the commands at `5af1f55`
+for the Stage 4 default. On the current checkout add `--scorer reference`
+to `evaluate` and `bench`. To reproduce the measured builder exactly,
+build it at the base commit before applying Stage 4.
 
 ```sh
 python3 stage4/prepare.py

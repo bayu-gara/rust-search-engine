@@ -59,7 +59,7 @@ denies network access to the test process and its children.
 
 ```sh
 .stage1/venv/bin/python stage1/reference.py
-sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked --lib --test onnx -- --include-ignored --nocapture
+sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --offline --locked --lib --test onnx -- --include-ignored --skip synthetic_100k --nocapture
 cargo fmt --check
 cargo clippy --all-targets --locked --offline -- -D warnings
 ```

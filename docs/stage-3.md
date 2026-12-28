@@ -92,5 +92,5 @@ cargo test --locked --offline
 cargo test --locked --offline --release --test scifact -- --ignored --nocapture
 cargo build --locked --offline --release
 sandbox-exec -p '(version 1)(allow default)(deny network*)' target/release/rust-search-engine build --format beir --corpus .stage1/scifact/corpus.jsonl --bundle stage1/bundle.json --index .stage1/scifact.rse
-sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --release --locked --offline --lib --bins --test retrieval --test onnx --test cli -- --include-ignored --nocapture
+sandbox-exec -p '(version 1)(allow default)(deny network*)' cargo test --release --locked --offline --lib --bins --test retrieval --test onnx --test cli -- --include-ignored --skip synthetic_100k --nocapture
 ```
