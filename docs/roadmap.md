@@ -1,7 +1,7 @@
 # Milestone 1 portfolio checkpoint
 
-**Five-stage plan approved on 2026-12-28.** Stage 1 results accepted.
-Stage 2 authorized. Review its results before starting Stage 3.
+**Five-stage plan approved on 2026-12-28.** Stages 1 and 2 accepted.
+Stage 3 implemented and awaiting review. Stage 4 has not started.
 [Functional requirements](../SPEC.md), [benchmark methodology](benchmarks.md)
 and [technical architecture](architecture.md) are approved. Numerical targets
 remain provisional pending hardware and baseline results.
@@ -25,8 +25,7 @@ revisit the estimate before cutting correctness checks.
 
 ### 2. Document ingestion and exact retrieval · 1–1.5 days
 
-**Implemented, awaiting review.** See the [test results and findings](stage-2.md).
-Stage 3 has not started.
+**Completed and approved.** See the [test results and findings](stage-2.md).
 
 - **Needs** — Stage 1 passes, local SciFact corpus and small hand-scored fixtures.
 - **Deliver** — Fail-fast JSONL reader, batched encoder, contiguous vector store and exhaustive scalar full-sort reference.
@@ -34,6 +33,8 @@ Stage 3 has not started.
 - **Test** — Bad final record and duplicates cause zero inference calls. Cover missing fields, invalid vectors, encoder failure, score fixtures, cutoff ties and K boundaries.
 
 ### 3. Snapshot persistence and end-to-end CLI · 1–1.5 days
+
+**Ready for review.** See the [offline build, reload and failure tests](stage-3.md).
 
 - **Needs** — Stage 2, local filesystem supporting atomic replacement.
 - **Deliver** — Versioned v1 snapshot, validated atomic publication and offline `build` and `search` commands with JSON output and actionable errors.

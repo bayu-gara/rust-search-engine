@@ -6,10 +6,10 @@ should find documents about pooling and concurrency, even when the wording
 differs. The planned local API returns ranked documents with their original text.
 Answer generation belongs to the caller.
 
-**Current state** — The [Stage 1 ONNX experiment](stage1/README.md) is approved.
-The Rust library now validates JSONL, embeds documents locally and performs
-exhaustive semantic search in memory. See the [Stage 2 report](docs/stage-2.md)
-for test results and reproduction steps. Numerical targets remain provisional.
+**Current state** — [Local ONNX inference](stage1/README.md) and
+[exact retrieval](docs/stage-2.md) are approved. The [Stage 3 CLI](docs/stage-3.md)
+builds a reusable snapshot and searches it offline. Numerical targets remain
+provisional. Hybrid retrieval and HTTP serving are future work.
 
 ## Why build it?
 
@@ -30,15 +30,29 @@ Build the retrieval primitives from scratch to answer three questions.
 
 The intended deliverable is one repository with source, setup, tests,
 benchmarks and engineering conclusions. It runs on one CPU-capable machine
-offline after setup. The first proposed demonstration uses a small corpus and
-exact semantic search from the command line.
+offline after setup. The first demonstration uses SciFact and exact semantic
+search from the command line.
 
 ## Set up the current checkout
 
-Run `cargo test --locked` for the model-free checks. Follow the
-[Stage 1 setup](stage1/README.md) to prepare local assets and reference
-fixtures on macOS ARM64. The [SciFact test](tests/scifact.rs) shows the
-library API. The application binary is still a placeholder.
+Run `cargo test --locked` for the model-free checks and to cache dependencies.
+On macOS ARM64 follow the [asset setup](stage1/README.md#reproduce-on-macos-arm64)
+and [SciFact download and checksum steps](docs/stage-2.md#reproduction).
+The Python reference fixture and the in-memory corpus test are for verification
+only. From the repository root, after setup, run the following offline.
+
+```sh
+cargo build --release --locked --offline
+target/release/rust-search-engine build --format beir --corpus .stage1/scifact/corpus.jsonl --bundle stage1/bundle.json --index .stage1/scifact.rse
+target/release/rust-search-engine search --index .stage1/scifact.rse --bundle stage1/bundle.json --query "How does aspirin affect platelets?" --top-k 10
+```
+
+For your own [JSONL documents](SPEC.md#functional-requirements-and-acceptance)
+use `--format native`. Choose a dedicated index path in an existing directory.
+A successful build replaces that file atomically. Search needs the snapshot
+and local model assets only. It returns JSON on stdout with ranked documents,
+similarities and truncation status. K defaults to 10 and accepts 1–100.
+See [Stage 3](docs/stage-3.md) for failure handling and restart verification.
 
 ## Documentation
 
@@ -46,7 +60,7 @@ library API. The application binary is still a placeholder.
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Required reading order, learning goals and development workflow |
 | [SPEC.md](SPEC.md) | Product behavior, acceptance criteria and exclusions |
-| [Architecture](docs/architecture.md) | Data flow, proposed designs and trade-offs |
+| [Architecture](docs/architecture.md) | Data flow, approved design and trade-offs |
 | [Benchmarks](docs/benchmarks.md) | Datasets, experiments and unmeasured targets |
 | [Roadmap](docs/roadmap.md) | Milestones, current work and pending decisions |
 | [Decision records](docs/adr/README.md) | History of reviewed architectural choices |

@@ -39,7 +39,7 @@ impl UnitVector {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct VectorStore(Vec<f32>);
 
 impl VectorStore {
@@ -106,8 +106,9 @@ pub(crate) fn validate_k(k: usize) -> Result<()> {
     Ok(())
 }
 
-#[derive(Debug)]
+#[derive(Debug, serde::Serialize)]
 pub struct Hit<'a> {
+    #[serde(flatten)]
     pub document: &'a Document,
     pub score: f64,
 }

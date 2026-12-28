@@ -27,11 +27,8 @@ fn offline_scifact() -> Result<(), Box<dyn std::error::Error>> {
             .windows(2)
             .all(|pair| pair[0].score >= pair[1].score)
     );
-    for hit in results.hits.iter().take(3) {
-        println!(
-            "{} {:.6} {}",
-            hit.document.id, hit.score, hit.document.title
-        );
+    for hit in &results.hits {
+        println!("{} {:?}", hit.document.id, hit.score);
     }
     Ok(())
 }

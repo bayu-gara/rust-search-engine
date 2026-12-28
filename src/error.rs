@@ -4,6 +4,16 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("snapshot I/O: {0}")]
+    SnapshotIo(#[from] std::io::Error),
+    #[error("invalid snapshot: {0}. Rebuild the index")]
+    Snapshot(String),
+    #[error("snapshot JSON: {0}")]
+    SnapshotJson(#[from] serde_json::Error),
+    #[error(
+        "published, durability uncertain: directory sync failed ({0}). Revalidate the snapshot"
+    )]
+    Durability(#[source] std::io::Error),
     #[error("line {line}: {reason}")]
     Record { line: usize, reason: String },
     #[error("reading line {line}: {source}")]

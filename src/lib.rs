@@ -1,7 +1,8 @@
-//! Offline, in-memory semantic retrieval.
+//! Offline semantic retrieval with versioned local snapshots.
 mod document;
 pub mod embedding;
 mod error;
+pub mod snapshot;
 mod vector;
 
 pub use document::{Document, Format, ValidatedCorpus, read_corpus};
@@ -25,7 +26,8 @@ pub struct Index {
     pub stats: BuildStats,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct BuildStats {
     pub truncated_ids: Vec<String>,
     pub embedding_time: Duration,

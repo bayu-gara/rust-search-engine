@@ -11,8 +11,8 @@ and baseline measurements have been reviewed.
 
 **[Milestone 1 architecture](docs/architecture.md) approved with conditions
 on 2026-12-28.** The [five-stage plan](docs/roadmap.md) was approved on
-2026-12-28. Stage 1 results are approved. Stage 2 is authorized through
-in-memory exact retrieval. Stage 3 awaits review.
+2026-12-28. Stages 1 and 2 are approved. [Stage 3 results](docs/stage-3.md)
+await review before starting Stage 4.
 
 ## Confirmed scope
 

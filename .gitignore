@@ -1,3 +1,4 @@
 /target
 /.stage1/
+*.rse
 .DS_Store

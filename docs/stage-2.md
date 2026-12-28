@@ -1,7 +1,7 @@
 # Stage 2 — ingestion and exact retrieval
 
-Stage 1 results were approved. Stage 2 implements an in-memory library.
-The current checkpoint ends before persistence and CLI work.
+**Stage 2 approved.** This report covers the in-memory library.
+[Stage 3](stage-3.md) rechecks the final implementation against a persisted index.
 
 ## Acceptance results
 

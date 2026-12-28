@@ -9,6 +9,22 @@ use tokenizers::{EncodeOptions, PaddingParams, Tokenizer, TruncationParams};
 
 const LIMIT: usize = 512;
 const RUNTIME: &str = "onnxruntime-osx-arm64-1.24.4/lib/libonnxruntime.dylib";
+pub(crate) const CONTRACT: &str =
+    "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a:cls-l2-v1";
+const PREFIX: &str = "Represent this sentence for searching relevant passages: ";
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Bundle {
+    root: std::path::PathBuf,
+    encoding: serde_json::Value,
+}
+
+pub(crate) fn encoding() -> Result<serde_json::Value> {
+    let bundle: Bundle =
+        serde_json::from_str(include_str!("../stage1/bundle.json")).map_err(failure)?;
+    Ok(bundle.encoding)
+}
 
 pub struct Embedding {
     pub vector: UnitVector,
@@ -32,7 +48,7 @@ impl Input<'_> {
     fn text(&self) -> String {
         match self {
             Input::Query(q) => {
-                format!("Represent this sentence for searching relevant passages: {q}")
+                format!("{PREFIX}{q}")
             }
             Input::Document { title: "", content } => content.to_string(),
             Input::Document { title, content } => format!("{title}\n{content}"),
@@ -70,9 +86,25 @@ pub struct Tokens {
 pub struct OnnxEncoder {
     tokenizer: Tokenizer,
     session: Session,
+    documents_encoded: usize,
 }
 
 impl OnnxEncoder {
+    /// Only the asset directory is relocatable. Version 1 supports the verified BGE contract.
+    pub fn from_bundle(path: &Path) -> Result<Self> {
+        let file = File::open(path).map_err(|e| Error::Asset {
+            path: path.into(),
+            reason: e.to_string(),
+        })?;
+        let bundle: Bundle = serde_json::from_reader(file).map_err(failure)?;
+        if bundle.encoding != encoding()? {
+            return Err(failure(
+                "incompatible bundle encoding. Use the pinned BGE configuration",
+            ));
+        }
+        Self::open(&path.parent().unwrap_or(Path::new(".")).join(bundle.root))
+    }
+
     /// Load only the hash-pinned files in the explicitly prepared directory.
     pub fn open(root: &Path) -> Result<Self> {
         let assets: BTreeMap<String, String> =
@@ -124,7 +156,15 @@ impl OnnxEncoder {
                 "expected dynamic Float32 last_hidden_state [batch, sequence, 384]",
             ));
         }
-        Ok(Self { tokenizer, session })
+        Ok(Self {
+            tokenizer,
+            session,
+            documents_encoded: 0,
+        })
+    }
+
+    pub fn documents_encoded(&self) -> usize {
+        self.documents_encoded
     }
 
     pub fn tokenize(&self, inputs: &[Input<'_>]) -> Result<Vec<Tokens>> {
@@ -226,7 +266,7 @@ impl OnnxEncoder {
 
 impl Encoder for OnnxEncoder {
     fn contract(&self) -> &'static str {
-        "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a:cls-l2-v1"
+        CONTRACT
     }
 
     fn encode_documents(&mut self, docs: &[Document]) -> Result<Vec<Embedding>> {
@@ -237,7 +277,9 @@ impl Encoder for OnnxEncoder {
                 content: &doc.content,
             })
             .collect();
-        self.encode_batch(&inputs)
+        let embeddings = self.encode_batch(&inputs)?;
+        self.documents_encoded += embeddings.len();
+        Ok(embeddings)
     }
 
     fn encode_query(&mut self, query: &str) -> Result<Embedding> {
@@ -250,6 +292,26 @@ impl Encoder for OnnxEncoder {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn persisted_contract_matches_local_encoder() {
+        let config = encoding().unwrap();
+        let assets: serde_json::Value =
+            serde_json::from_str(include_str!("../stage1/assets.json")).unwrap();
+        assert_eq!(config["model_sha256"], assets["model.onnx"]);
+        assert_eq!(config["tokenizer_sha256"], assets["tokenizer.json"]);
+        assert_eq!(config["max_tokens"], LIMIT);
+        assert_eq!(config["dimensions"], DIM);
+        assert_eq!(config["query_prefix"], PREFIX);
+        assert_eq!(
+            CONTRACT,
+            format!(
+                "{}@{}:cls-l2-v1",
+                config["model"].as_str().unwrap(),
+                config["revision"].as_str().unwrap()
+            )
+        );
+    }
+
     #[test]
     fn fail_closed_on_asset_errors() {
         assert!(

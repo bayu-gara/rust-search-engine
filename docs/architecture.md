@@ -5,8 +5,8 @@
 and [benchmark methodology](benchmarks.md) are approved. Performance targets
 remain provisional pending hardware and baseline results. The [implementation
 plan](roadmap.md) was approved on 2026-12-28. The [Stage 1 experiment](../stage1/README.md)
-is complete. [Stage 2](stage-2.md) adds in-memory ingestion and exact search.
-Baseline performance evaluation remains outstanding.
+and [Stage 2 exact retrieval](stage-2.md) are approved. [Stage 3](stage-3.md)
+adds persistence and offline CLI commands. Baseline evaluation remains outstanding.
 
 ## Goal and boundaries
 
@@ -43,9 +43,9 @@ Keep interfaces small and concrete. Fallible operations return a typed `Result`.
 | `src/main.rs` | Parse CLI arguments, load local configuration, call the library, serialize output and map errors to exit codes. |
 | `src/lib.rs` | Coordinate `build(input, encoder, destination)` and `search(&Index, &mut encoder, query, k)`. Resolve hits to borrowed documents only at the output boundary. |
 | `src/document.rs` | `read_corpus(reader, format) → ValidatedCorpus` owns validated records, source digest and row order. Keep construction private so a partially read corpus cannot enter inference. |
-| `src/embedding.rs` | `OnnxEncoder::open(bundle)` owns the tokenizer and CPU session. A small `Encoder` interface exposes the encoding contract, `encode_documents(&[Document])` and `encode_query(&str)`. Return validated vectors and truncation diagnostics. A test encoder counts calls and injects failures. |
+| `src/embedding.rs` | `OnnxEncoder::from_bundle(path)` checks the local descriptor, then `open(root)` verifies assets and loads the tokenizer and CPU session. The `Encoder` trait exposes the contract, `encode_documents(&[Document])` and `encode_query(&str)`. |
 | `src/vector.rs` | Construct validated `UnitVector` and `VectorStore` values. `exact_top_k(&Index, &UnitVector, k) → Vec<Hit>` borrows rows and uses IDs for ties. |
-| `src/snapshot.rs` | `publish(path, &Index)` and `load(path, &EncodingContract) → Index`. Own the versioned format, integrity checks and publication boundary. |
+| `src/snapshot.rs` | `publish(path, &Index)` and `load(path) → Index`. Own the versioned format, integrity checks and publication boundary. The loader checks the pinned encoding without opening an ONNX session. |
 | `src/evaluation.rs` | Read development queries and judgments, score runs, time retrieval and produce machine-readable reports. Keep evaluation outside the serving path. |
 | `src/error.rs` | Define shared error categories with source causes and operation context. |
 | `tests/` | Exercise public contracts, CLI behavior, offline model parity and snapshot failure cases. |
@@ -148,9 +148,9 @@ diagnostics. The proposed binding is a release candidate, so isolate it in
 
 ## Memory and exact retrieval
 
-`Index` owns a manifest, `Vec<Document>` and a `VectorStore`. Documents own
-strings and optional URL and metadata. A snapshot-local `RowId(usize)` indexes
-both collections. Source IDs remain stable across builds. Never expose row
+`Index` owns a validated corpus, `VectorStore`, encoding identity and build
+statistics. Documents own strings and optional URL and metadata. The shared
+source position indexes both collections. Source IDs remain stable across builds. Never expose row
 numbers as public IDs. Require document count = vector row count.
 
 Use one flat row-major `Vec<f32>` and a checked dimension. Row `i` borrows
@@ -213,6 +213,12 @@ needed for this checkpoint.
 | Vectors | Exactly `count × dimension × 4` bytes of little-endian Float32 values in the same order. |
 | Digest | 32 raw SHA-256 bytes over all preceding bytes, for accidental corruption detection. |
 
+The exact source SHA-256 identifies the dataset version, including line endings.
+The manifest also preserves truncated IDs and the original embedding duration.
+The [bundle](../stage1/bundle.json) pins the encoding settings for v1. Resolve
+its asset root relative to the descriptor. Require both the supplied encoding
+and the snapshot encoding to match the contract compiled into the executable.
+
 **Loader.** Open once and use the same file handle throughout. Check magic,
 version, checked length sums against file size, exact EOF and digest before
 trusting declared counts. Parse the manifest, verify expected shape and
@@ -243,8 +249,8 @@ not invalidate an index. Loading never invokes document inference.
 
 ## CLI and failure behavior
 
-Planned commands, pending implementation. `bundle.json` describes local assets. Each
-command operates on one explicit snapshot path. No server or download command.
+`build` and `search` are available. `evaluate` and `bench` are planned for
+Stage 4. Each command operates on one explicit snapshot path.
 
 ```text
 rust-search-engine build --format beir --corpus corpus.jsonl --bundle bundle.json --index scifact.rse
@@ -274,10 +280,10 @@ rust-search-engine bench --index scifact.rse --bundle bundle.json --queries dev-
 
 ## Dependencies and verification
 
-Stage 2 promotes the verified ONNX, tokenizer, JSON and hashing dependencies
-to the library. It uses `thiserror` for typed failures. Serde derive remains
-test-only. `Cargo.lock` records resolved versions. CLI and snapshot dependencies
-remain planned. Use locked builds and verify offline operation after explicit setup.
+Stage 3 uses Serde derive for the manifest and CLI results, `serde_json`
+with `float_roundtrip` for numeric metadata, `clap` for arguments and `tempfile`
+for publication. `Cargo.lock` records resolved versions. Use locked builds and
+verify offline operation after explicit setup.
 
 | Dependency | Why include it |
 | --- | --- |

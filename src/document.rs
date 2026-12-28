@@ -3,18 +3,21 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use std::{collections::HashMap, io::BufRead};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
 pub enum Format {
     Native,
     Beir,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, serde::Serialize)]
 pub struct Document {
     pub id: String,
     pub title: String,
     pub content: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Map<String, Value>>,
 }
 
@@ -50,7 +53,8 @@ fn parse(line: &str, format: Format) -> std::result::Result<Document, String> {
 #[derive(Debug)]
 pub struct ValidatedCorpus {
     documents: Vec<Document>,
-    digest: [u8; 32],
+    pub(crate) digest: [u8; 32],
+    pub(crate) format: Format,
 }
 
 impl ValidatedCorpus {
@@ -95,6 +99,7 @@ pub fn read_corpus(mut reader: impl BufRead, format: Format) -> Result<Validated
     }
     Ok(ValidatedCorpus {
         documents,
+        format,
         digest: hash.finalize().into(),
     })
 }
