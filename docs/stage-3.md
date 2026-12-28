@@ -1,7 +1,7 @@
 # Stage 3 — offline snapshots and CLI
 
-**Implemented for review on 2026-12-28.** Stage 2 is approved. This run covers
-persistence and restart correctness on macOS ARM64. Stage 4 remains on hold.
+**Completed and approved.** This run covers persistence and restart
+correctness on macOS ARM64.
 
 ## Full SciFact run
 

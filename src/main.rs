@@ -1,5 +1,5 @@
 use clap::Parser;
-use rust_search_engine::{Error, Format, Index, OnnxEncoder, read_corpus, snapshot};
+use rust_search_engine::{Error, Format, Index, OnnxEncoder, evaluation, read_corpus, snapshot};
 use serde_json::{Value, json};
 use std::{
     fs::File,
@@ -12,6 +12,22 @@ use std::{
 #[derive(Parser)]
 #[command(about = "Offline semantic search with local ONNX inference")]
 enum Command {
+    /// Score up to 100 hits per judged development query.
+    Evaluate {
+        #[command(flatten)]
+        data: Workload,
+        /// BEIR train.tsv. Keep the official test split held out.
+        #[arg(long)]
+        qrels: PathBuf,
+    },
+    /// Measure sequential vector and local text search on preselected development queries.
+    Bench {
+        #[command(flatten)]
+        data: Workload,
+        /// The Milestone 1 timing protocol fixes K at 10.
+        #[arg(long, default_value_t=10, value_parser=clap::value_parser!(u8).range(10..=10))]
+        top_k: u8,
+    },
     /// Validate a corpus and atomically publish its index.
     Build {
         #[arg(long, value_enum)]
@@ -34,6 +50,25 @@ enum Command {
         #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u8).range(1..=100))]
         top_k: u8,
     },
+}
+
+#[derive(clap::Args)]
+struct Workload {
+    #[arg(long)]
+    index: PathBuf,
+    #[arg(long)]
+    bundle: PathBuf,
+    /// Use the development file produced by stage4/prepare.py.
+    #[arg(long)]
+    queries: PathBuf,
+}
+
+impl Workload {
+    fn open(&self) -> Result<(Index, OnnxEncoder), ExitCode> {
+        let index = snapshot::load(&self.index).map_err(at(&self.index))?;
+        let encoder = OnnxEncoder::from_bundle(&self.bundle).map_err(at(&self.bundle))?;
+        Ok((index, encoder))
+    }
 }
 
 fn parse_query(query: &str) -> Result<String, String> {
@@ -69,6 +104,22 @@ fn at(path: &Path) -> impl FnOnce(Error) -> ExitCode + '_ {
 fn run(command: Command) -> Result<(), ExitCode> {
     let start = Instant::now();
     match command {
+        Command::Evaluate { data, qrels } => {
+            if qrels.file_name().is_some_and(|name| name == "test.tsv") {
+                eprintln!("official test judgments are reserved for final reporting");
+                return Err(ExitCode::from(2));
+            }
+            let (index, mut encoder) = data.open()?;
+            let value = evaluation::evaluate(&index, &mut encoder, &data.queries, &qrels)
+                .map_err(at(&data.queries))?;
+            report(value, false)
+        }
+        Command::Bench { data, .. } => {
+            let (index, mut encoder) = data.open()?;
+            let value = evaluation::bench(&index, &mut encoder, &data.queries)
+                .map_err(at(&data.queries))?;
+            report(value, false)
+        }
         Command::Build {
             format,
             corpus,
@@ -126,12 +177,7 @@ fn run(command: Command) -> Result<(), ExitCode> {
                 .search(&mut encoder, &query, top_k.into())
                 .map_err(at(&bundle))?;
             report(
-                json!({
-                    "results":results.hits,
-                    "query_truncated":results.query_truncated,
-                    "document_embeddings_generated":encoder.documents_encoded(),
-                    "elapsed_ms":start.elapsed().as_secs_f64()*1000.0
-                }),
+                results.report(encoder.documents_encoded(), start.elapsed()),
                 false,
             )
         }

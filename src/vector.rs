@@ -66,11 +66,26 @@ impl VectorStore {
         self.rows().get(index).map(|row| row.as_slice())
     }
 
+    pub fn capacity_bytes(&self) -> usize {
+        self.0.capacity() * size_of::<f32>()
+    }
+
     pub fn exact_top_k<'a>(
         &self,
         docs: &'a [Document],
         query: &UnitVector,
         k: usize,
+    ) -> Result<Vec<Hit<'a>>> {
+        self.rank(docs, query, k, || {})
+    }
+
+    /// The benchmark observes the boundary between scoring and selection.
+    pub fn rank<'a>(
+        &self,
+        docs: &'a [Document],
+        query: &UnitVector,
+        k: usize,
+        scored: impl FnOnce(),
     ) -> Result<Vec<Hit<'a>>> {
         validate_k(k)?;
         if docs.len() != self.rows().len() {
@@ -87,6 +102,7 @@ impl VectorStore {
             }
             hits.push(Hit { document, score });
         }
+        scored();
         // Signed zeros tie. The secondary key is the original UTF-8 ID, never row order.
         hits.sort_by(|a, b| {
             b.score
@@ -116,6 +132,33 @@ pub struct Hit<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profiling_boundary_preserves_exact_ranking() {
+        let docs = (0..12)
+            .rev()
+            .map(|n| Document {
+                id: n.to_string(),
+                title: String::new(),
+                content: "content".into(),
+                url: None,
+                metadata: None,
+            })
+            .collect::<Vec<_>>();
+        let query = UnitVector::normalize(&[1.; DIM]).unwrap();
+        let mut store = VectorStore::with_rows(docs.len()).unwrap();
+        for _ in &docs {
+            store.push(&query);
+        }
+        let mut calls = 0;
+        let profiled = store.rank(&docs, &query, 10, || calls += 1).unwrap();
+        let reference = store.exact_top_k(&docs, &query, 10).unwrap();
+        assert_eq!(calls, 1);
+        assert_eq!(profiled.len(), 10);
+        for (a, b) in profiled.iter().zip(reference) {
+            assert_eq!((&a.document.id, a.score), (&b.document.id, b.score));
+        }
+    }
 
     #[test]
     fn reject_invalid_output() {

@@ -2,7 +2,8 @@
 
 **Revised benchmark methodology approved on 2026-12-28.** Approval covers
 the three measurement profiles, comparison methods and acceptance rules.
-No results have been measured.
+The [Stage 4 development baseline](stage-4.md) covers exact SciFact retrieval
+and local text search. Hybrid and HTTP measurements remain outstanding.
 All numerical targets remain provisional until the actual development hardware,
 resource limits and exact baseline results are established and reviewed.
 Report misses and explain any revisions alongside the original goals.

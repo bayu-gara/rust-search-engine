@@ -6,10 +6,10 @@ should find documents about pooling and concurrency, even when the wording
 differs. The planned local API returns ranked documents with their original text.
 Answer generation belongs to the caller.
 
-**Current state** — [Local ONNX inference](stage1/README.md) and
-[exact retrieval](docs/stage-2.md) are approved. The [Stage 3 CLI](docs/stage-3.md)
-builds a reusable snapshot and searches it offline. Numerical targets remain
-provisional. Hybrid retrieval and HTTP serving are future work.
+**Current state** — [Local ONNX inference](stage1/README.md),
+[exact retrieval](docs/stage-2.md) and the [offline CLI](docs/stage-3.md)
+are approved. The [Stage 4 baseline](docs/stage-4.md) is ready for review.
+Numerical targets remain provisional. Hybrid retrieval and HTTP serving are future work.
 
 ## Why build it?
 
@@ -54,6 +54,15 @@ and local model assets only. It returns JSON on stdout with ranked documents,
 similarities and truncation status. K defaults to 10 and accepts 1–100.
 See [Stage 3](docs/stage-3.md) for failure handling and restart verification.
 
+## SciFact development baseline
+
+On 809 training queries, exact retrieval scored **0.747 NDCG@10**,
+**0.965 Recall@100** and **0.714 MRR@10**. The official test split remains
+held out. At K = 10 on an Apple M5, warm P95 was 1.01 ms for precomputed
+vectors and 5.61 ms for local text queries including ONNX inference.
+See [measurements, raw results and commands](docs/stage-4.md) for conditions
+and separate process startup costs.
+
 ## Limitations
 
 Milestone 1 uses BEIR SciFact, a collection of 5,183 scientific abstracts
@@ -74,6 +83,6 @@ diverse collections and larger workloads until after Milestone 1.
 | [AGENTS.md](AGENTS.md) | Required reading order, learning goals and development workflow |
 | [SPEC.md](SPEC.md) | Product behavior, acceptance criteria and exclusions |
 | [Architecture](docs/architecture.md) | Data flow, approved design and trade-offs |
-| [Benchmarks](docs/benchmarks.md) | Datasets, experiments and unmeasured targets |
+| [Benchmarks](docs/benchmarks.md) | Datasets, measurement protocol and provisional targets |
 | [Roadmap](docs/roadmap.md) | Milestones, current work and pending decisions |
 | [Decision records](docs/adr/README.md) | History of reviewed architectural choices |

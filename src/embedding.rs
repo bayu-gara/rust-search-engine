@@ -4,7 +4,13 @@ use ort::{
     value::{Tensor, TensorElementType},
 };
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeMap, fs::File, io, path::Path};
+use std::{
+    collections::BTreeMap,
+    fs::File,
+    io,
+    path::Path,
+    time::{Duration, Instant},
+};
 use tokenizers::{EncodeOptions, PaddingParams, Tokenizer, TruncationParams};
 
 const LIMIT: usize = 512;
@@ -87,6 +93,8 @@ pub struct OnnxEncoder {
     tokenizer: Tokenizer,
     session: Session,
     documents_encoded: usize,
+    pub(crate) last_tokenization: Duration,
+    pub(crate) last_inference: Duration,
 }
 
 impl OnnxEncoder {
@@ -160,6 +168,8 @@ impl OnnxEncoder {
             tokenizer,
             session,
             documents_encoded: 0,
+            last_tokenization: Duration::ZERO,
+            last_inference: Duration::ZERO,
         })
     }
 
@@ -221,7 +231,9 @@ impl OnnxEncoder {
     }
 
     pub fn encode_batch(&mut self, inputs: &[Input<'_>]) -> Result<Vec<Embedding>> {
+        let start = Instant::now();
         let tokens = self.tokenize(inputs)?;
+        self.last_tokenization = start.elapsed();
         let width = tokens[0].ids.len();
         let batch = tokens.len();
         let shape = [batch, width];
@@ -240,7 +252,9 @@ impl OnnxEncoder {
             "attention_mask" => Tensor::from_array((shape, masks)).map_err(failure)?,
             "token_type_ids" => Tensor::from_array((shape, types)).map_err(failure)?,
         ];
+        let start = Instant::now();
         let outputs = self.session.run(inputs).map_err(failure)?;
+        self.last_inference = start.elapsed();
         let hidden = outputs
             .get("last_hidden_state")
             .ok_or_else(|| failure("missing last_hidden_state"))?;

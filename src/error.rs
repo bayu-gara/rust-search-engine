@@ -4,6 +4,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("evaluation: {0}")]
+    Evaluation(String),
     #[error("snapshot I/O: {0}")]
     SnapshotIo(#[from] std::io::Error),
     #[error("invalid snapshot: {0}. Rebuild the index")]

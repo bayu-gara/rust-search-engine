@@ -1,0 +1,78 @@
+{
+  "git_base": "32e4abcb3f1a4c1dd523756b82290a3666419f30",
+  "source_state": "Builder at clean base. Evaluation and benchmark use Stage 4 source changes identified by source_sha256.",
+  "source_sha256": {
+    "Cargo.toml": "7617b8c5d5ef46519c91375be435c0acd49e19200c0c89a33d718d10fe621a1d",
+    "Cargo.lock": "ebccc9c8ddec3cbd7fe6f3e8f34c2e91d12fa87d2dbea2b6066606b3cc2ce71b",
+    "stage1/bundle.json": "ea69c9515a86427e4d52c4288920752ce32350e3d0ddc98b4986ffe1047dea52",
+    "stage1/assets.json": "085ada82fce29bddddb4d79cebca8aa82cfeae5a3fc88bf6eef1d7b8c99455d0",
+    "src/document.rs": "6f054a3a0d6119a501dbaf1232b2ea1ff885073f59754f645974f18cc9539cca",
+    "src/embedding.rs": "efbd1120d9baf28bb7af0c9e7f7ad144e867edb8c7ec11415abb5032f45d8c64",
+    "src/error.rs": "efab1faa5456cc1675e24dce9849c64bed3aaf99e36c467cba06f04d7070d2b8",
+    "src/evaluation/benchmark.rs": "861f6c9fc5595d3bfecb32e00278f237ca356efe67e8fb12675eed766c6616a0",
+    "src/evaluation.rs": "b2e3e3414ed36c97e6cd6d2382897cdf9c57140ca06cdd7f1f2f7f01c678aa6c",
+    "src/lib.rs": "587c254558c19995ab014255420d66f0e7788e3c2a6086df26a98db5b5be4106",
+    "src/main.rs": "8f9738ea1d32a237b05d2b877470babce5fb4992df1f6f13cbcbdf13d3e800e0",
+    "src/snapshot/tests.rs": "21a2a7e46841f0482d7be65573700f6021015282b6004273d1982b40667ba56d",
+    "src/snapshot.rs": "8986985ff28f21676c48167166c7b50dec41cdc0e8b1c0e4f5e0b90e07b63e7e",
+    "src/vector.rs": "d7ef81664a2f887eb0da66568b7887af2f318a6f6116cdbfeedf3ec6a29a51a0",
+    "stage4/check.py": "8d5e2bbe55cdcc8282de5cdc0de42e65688720da8a8d832a9e4b5944be809107",
+    "stage4/cold.py": "4dcf634a7e4528e6d0fdddeaad72bd83c6d512abd8783e0ef08b81e4848b02e1",
+    "stage4/prepare.py": "661e2e94ce27946098903d97e2abc06e90b26c8fd0951570df13895b48ca23e3"
+  },
+  "artifact_sha256": {
+    ".stage1/scifact.zip": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+    ".stage1/scifact/corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+    ".stage1/stage4/dev-queries.jsonl": "17b6a2c2601a7836e43cab065a61653edcdcb6e7c7d5e55b86f4a8191a811ced",
+    ".stage1/stage4/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+    ".stage1/stage4/scifact.rse": "c5034e50629eda046bf89ffc561d24fcca011d02f0e1293e37852cdfd455c92f",
+    "target/release/rust-search-engine": "13ac6dd9d0ff509ee8ab521ed8840d75232f051feebb1dfd4ca43af108efe074"
+  },
+  "builder_binary_sha256": "c602f7704b9b76065b12fad304eb09adb487e8091ad27326ab1f1611b94e6633",
+  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
+  "kernel": "Darwin 27.2.0 arm64",
+  "cpu": "Apple M5",
+  "physical_cores": 10,
+  "logical_cores": 10,
+  "performance_cores": 4,
+  "efficiency_cores": 6,
+  "ram_bytes": 25769803776,
+  "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)\nbinary: rustc\ncommit-hash: 4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25\ncommit-date: 2026-12-22\nhost: aarch64-apple-darwin\nrelease: 1.101.0\nLLVM version: 23.1.8",
+  "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+  "python": "Python 3.14.7",
+  "dependencies": [
+    "├── clap v4.6.10",
+    "├── ort v2.0.0-rc.15",
+    "├── serde v1.0.230",
+    "├── serde_json v1.0.157",
+    "├── sha2 v0.10.9",
+    "├── tempfile v3.27.0",
+    "├── thiserror v2.0.27",
+    "└── tokenizers v1.0.1"
+  ],
+  "build_flags": "--release --locked --offline, default release profile, no RUSTFLAGS",
+  "onnx_runtime": "1.24.4 CPU, sequential, intra-op 1",
+  "rayon_threads": {
+    "builder": "default",
+    "evaluation": 1,
+    "bench": 1,
+    "fresh_cli": 1
+  },
+  "snapshot": {
+    "version": 1,
+    "total_bytes": 16029349,
+    "header": 36,
+    "manifest": 5890,
+    "documents": 8062303,
+    "vectors": 7961088,
+    "digest": 32
+  },
+  "reports_sha256": {
+    "bench.json.gz": "8e0fee9eacf2977fc2ef821ba20e63d71eac608e9e49ebc22169e3ac24398886",
+    "bench.log": "120f39c2da3ebd13c3d6675239f935380aa4191388d97f98adacc321351db487",
+    "build.json": "da28fef2cdfc81f81469eb6e0a2cd572cd28fc2ca077873b824224841557d9ca",
+    "build.log": "ea112b37ffdc4b52b701c811e3a71184b16bff8ce46616a49cb73f3dc5a97cf2",
+    "cold.json": "06dccb58faea7cd405d94e5df9fa9adea683f66e714f488cdcbd063d29919ecc",
+    "evaluate.json.gz": "d743463ed42e1f0065bdf54eac4b61446d50993d571ee5017e981b3ca0d03bf9"
+  }
+}

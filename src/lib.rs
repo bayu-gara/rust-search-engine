@@ -2,6 +2,7 @@
 mod document;
 pub mod embedding;
 mod error;
+pub mod evaluation;
 pub mod snapshot;
 mod vector;
 
@@ -36,6 +37,18 @@ pub struct BuildStats {
 pub struct SearchResults<'a> {
     pub hits: Vec<Hit<'a>>,
     pub query_truncated: bool,
+}
+
+impl SearchResults<'_> {
+    /// Shared by CLI search and the warm text benchmark.
+    pub fn report(&self, documents_encoded: usize, elapsed: Duration) -> serde_json::Value {
+        serde_json::json!({
+            "results": self.hits,
+            "query_truncated": self.query_truncated,
+            "document_embeddings_generated": documents_encoded,
+            "elapsed_ms": elapsed.as_secs_f64() * 1000.0
+        })
+    }
 }
 
 /// Validate through EOF before calling the encoder. Any failure drops the

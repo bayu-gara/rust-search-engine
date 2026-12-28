@@ -6,7 +6,8 @@ and [benchmark methodology](benchmarks.md) are approved. Performance targets
 remain provisional pending hardware and baseline results. The [implementation
 plan](roadmap.md) was approved on 2026-12-28. The [Stage 1 experiment](../stage1/README.md)
 and [Stage 2 exact retrieval](stage-2.md) are approved. [Stage 3](stage-3.md)
-adds persistence and offline CLI commands. Baseline evaluation remains outstanding.
+adds persistence and offline CLI commands. [Stage 4](stage-4.md) records the
+development baseline for review.
 
 ## Goal and boundaries
 
@@ -249,8 +250,9 @@ not invalidate an index. Loading never invokes document inference.
 
 ## CLI and failure behavior
 
-`build` and `search` are available. `evaluate` and `bench` are planned for
-Stage 4. Each command operates on one explicit snapshot path.
+`build`, `search`, `evaluate` and `bench` each operate on one explicit snapshot
+path. [Stage 4](stage-4.md#reproduction-and-evidence) includes the macOS
+counter requirements and reproducible commands.
 
 ```text
 rust-search-engine build --format beir --corpus corpus.jsonl --bundle bundle.json --index scifact.rse
@@ -266,8 +268,9 @@ rust-search-engine bench --index scifact.rse --bundle bundle.json --queries dev-
   results with ID, title, content, optional URL and metadata, similarity score,
   query truncation and elapsed time. Omit absent fields. Scores are similarities.
 - `evaluate` selects only query IDs with development judgments. `bench` takes
-  the corresponding preselected development queries, prepared during explicit
-  data setup. Both emit JSON reports with configuration and workload identity.
+  the corresponding preselected development queries and fixes K at 10.
+  Use [the preparation script](../stage4/prepare.py) for both commands.
+  Both emit JSON reports with configuration and workload identity.
 - Write machine-readable output to stdout and progress, warnings and diagnostics
   to stderr. Use a typed error enum for usage, invalid data, missing assets,
   inference, incompatible or corrupt snapshots, I/O and evaluation failures.
@@ -324,8 +327,8 @@ performance goals.
 
 ### SciFact and baseline protocol
 
-Follow the [approved methodology](benchmarks.md). The following trial settings
-are proposals for the small-corpus baseline.
+Follow the [approved methodology](benchmarks.md). The small-corpus baseline
+uses the following settings.
 
 - Use the full SciFact corpus. Derive development queries from unique IDs in
   [SciFact train judgments](https://huggingface.co/datasets/BeIR/scifact-qrels),

@@ -1,0 +1,32 @@
+validated 5183 documents
+embedded 400/5183
+embedded 800/5183
+embedded 1200/5183
+embedded 1600/5183
+embedded 2000/5183
+embedded 2400/5183
+embedded 2800/5183
+embedded 3200/5183
+embedded 3600/5183
+embedded 4000/5183
+embedded 4400/5183
+embedded 4800/5183
+embedded 5183 documents in 321.294254416s (16.1 docs/s), 455 truncated
+      322.25 real       318.67 user         1.48 sys
+          1018068992  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               65692  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  22  voluntary context switches
+               73023  involuntary context switches
+       4079900012707  instructions retired
+       1346866618259  cycles elapsed
+           994215448  peak memory footprint
