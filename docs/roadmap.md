@@ -66,7 +66,9 @@ workload and commit behind each result. Keep large artifacts out of Git.
 measurements. Skip these first if the schedule tightens.
 
 **Deferred until after the checkpoint** — BM25, hybrid retrieval and fusion,
-ANN, HTTP serving and load tests, larger datasets and external comparisons.
+ANN, HTTP serving and load tests, and external comparisons. Evaluate retrieval
+quality across domains using more diverse document collections. Use larger
+workloads to assess scalability and resource efficiency.
 Each later milestone requires its own design and plan review.
 
 ## Decisions for later milestones

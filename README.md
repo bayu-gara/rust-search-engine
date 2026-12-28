@@ -54,6 +54,19 @@ and local model assets only. It returns JSON on stdout with ranked documents,
 similarities and truncation status. K defaults to 10 and accepts 1–100.
 See [Stage 3](docs/stage-3.md) for failure handling and restart verification.
 
+## Limitations
+
+Milestone 1 uses BEIR SciFact, a collection of 5,183 scientific abstracts
+focused primarily on biomedical research. The engine returns the closest
+matches in the index even when no document answers the query. A question
+about database connection pooling, for example, can return unrelated papers.
+
+SciFact provides a reproducible benchmark for retrieval correctness and
+relevance. Its size and narrow subject coverage limit what the results tell
+us about general-purpose web search or large-scale retrieval infrastructure.
+The [roadmap](docs/roadmap.md#portfolio-handoff) defers evaluation on more
+diverse collections and larger workloads until after Milestone 1.
+
 ## Documentation
 
 | Document | What it covers |
